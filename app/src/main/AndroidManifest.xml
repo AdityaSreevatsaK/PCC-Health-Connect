@@ -1,0 +1,12 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <queries><package android:name="com.google.android.apps.healthdata" /></queries>
+    <application android:allowBackup="false" android:usesCleartextTraffic="false"
+        android:label="Health capability (synthetic)" android:theme="@android:style/Theme.Material.Light.NoActionBar">
+        <activity android:name="org.pcc.health.MainActivity" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+    </application>
+</manifest>

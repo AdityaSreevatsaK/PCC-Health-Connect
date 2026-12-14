@@ -8,3 +8,5 @@ local.properties
 .env.*
 *.apk
 *.aab
+.idea/
+**/__pycache__/

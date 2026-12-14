@@ -1,13 +1,9 @@
 # PCC Health Connect
 
-Proposed Android companion for importing selected health measurements through Android Health Connect. This repository is a planning foundation only; no Android application, backend connection or deployment is implemented.
+Android companion foundation with a local-only synthetic capability screen. No health records, permission requests, device enrolment, backend calls, telemetry or release signing are implemented. SDK availability is metadata, not permission or sync readiness. Run only on an isolated synthetic emulator until actual device and security acceptance.
 
-## Design
+## Build candidate
 
-- Kotlin and the AndroidX Health Connect client; read-only permissions, granted per metric.
-- A separately authenticated service owns authoritative records and authorises each device for one profile.
-- Use platform activity aggregates rather than summing overlapping source records.
-- Local availability checks, explicit consent, permission revocation and a manual fallback are required.
-- No telemetry, third-party AI processing, live records or secrets in source, logs or tests.
+JDK 17, Gradle 8.14.9, AGP 8.11.1, Kotlin 2.2.21, SDK 36, build tools 35.0.0, Health Connect 1.1.0. The manual synthetic CI definition has three separately gated phases: plugin-metadata, discover, and locked. Plugin metadata resolves marker/implementation artifacts without applying external plugins, and is not proof of the actual plugin classpath. Before app discovery, independently review and commit the checksum seed; strict app plugin preflight must pass. App discovery still executes build plugins and checksum generation is a trust bootstrap, not strict verification. It requires an explicitly reviewed bootstrap exception, provenance/advisory checks and approved free-runner exposure. Generated lock and checksum metadata are unreviewed until independently inspected; existing reviewed hashes must be preserved. Locked phase requires reviewed committed metadata, strict verification, build, unit tests, lint and packaged manifest inspection. No network or health permission, APK uploads, deployments, secrets, automatic triggers or device tests. No native build pass claimed before actual evidence. Use the verified Gradle 8.14.9 distribution (checksum in workflow); no unverified wrapper binary.
 
-See [technical plan](docs/TECHNICAL_PLAN.md) and [acceptance plan](docs/ACCEPTANCE.md). All interfaces and implementation versions are provisional until agreed with the service maintainer. No build or installation instructions exist yet.
+The Kotlin capability checks and Python manifest guard run independently of Android build tooling. See [technical plan](docs/TECHNICAL_PLAN.md) and [acceptance plan](docs/ACCEPTANCE.md) for subsequent scope; their future features remain unimplemented.
