@@ -11,8 +11,6 @@ jobs:
     if: github.ref == 'refs/heads/master'
     runs-on: ubuntu-24.04
     timeout-minutes: 20
-    env:
-      GRADLE_USER_HOME: ${{ runner.temp }}/h2-metadata-gradle-home
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -26,7 +24,10 @@ jobs:
           test -f ci/plugin-discovery/build.gradle.kts
           test ! -e ci/plugin-discovery/gradle/verification-metadata.xml
           test ! -e ci/plugin-discovery/build/plugin-graph.txt
+          export GRADLE_USER_HOME="${RUNNER_TEMP:?missing runner temp}/h2-metadata-gradle-home"
           test ! -e "$GRADLE_USER_HOME"
+          test ! -L "$GRADLE_USER_HOME"
+          printf 'GRADLE_USER_HOME=%s\n' "$GRADLE_USER_HOME" >> "$GITHUB_ENV"
           git diff --exit-code
       - name: Verify JDK and pinned patched Gradle distribution
         shell: bash
