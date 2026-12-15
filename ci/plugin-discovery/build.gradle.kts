@@ -5,6 +5,10 @@ import org.gradle.api.attributes.Usage
 import org.gradle.api.attributes.java.TargetJvmVersion
 import org.gradle.api.attributes.plugin.GradlePluginApiVersion
 
+// Bundled Gradle core plugin: installs JVM ecosystem variant matching rules.
+// No external plugin is applied and no Java build task is invoked.
+plugins { id("java-base") }
+
 // Resolve the candidate plugin marker/implementation closure as artifacts, never apply it.
 // This graph may differ from the actual plugin classpath; strict app preflight is mandatory.
 val pluginArtifacts = configurations.create("pluginArtifacts") {
