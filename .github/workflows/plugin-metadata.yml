@@ -1,0 +1,57 @@
+name: H2 plugin metadata only
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: h2-plugin-metadata
+  cancel-in-progress: false
+jobs:
+  metadata:
+    if: github.ref == 'refs/heads/master'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      GRADLE_USER_HOME: ${{ runner.temp }}/h2-metadata-gradle-home
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Check isolated resolver prerequisites
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -f ci/plugin-discovery/settings.gradle.kts
+          test -f ci/plugin-discovery/build.gradle.kts
+          test ! -e ci/plugin-discovery/gradle/verification-metadata.xml
+          test ! -e ci/plugin-discovery/build/plugin-graph.txt
+          test ! -e "$GRADLE_USER_HOME"
+          git diff --exit-code
+      - name: Verify JDK and pinned patched Gradle distribution
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -x "$JAVA_HOME_17_X64/bin/java"
+          echo "JAVA_HOME=$JAVA_HOME_17_X64" >> "$GITHUB_ENV"
+          curl --fail --silent --show-error --location --max-redirs 5 --proto '=https' --proto-redir '=https' --max-time 180 --max-filesize 268435456 \
+            https://services.gradle.org/distributions/gradle-8.14.9-bin.zip -o "$RUNNER_TEMP/gradle.zip"
+          echo "a74b0d619ee5e00f660528209c00d653b176ff2bdd98f449573c5817c74cb8ff  $RUNNER_TEMP/gradle.zip" | sha256sum -c -
+          unzip -q "$RUNNER_TEMP/gradle.zip" -d "$RUNNER_TEMP"
+      - name: Resolve candidate plugin artifacts without applying external plugins
+        shell: bash
+        run: |
+          set -euo pipefail
+          "$JAVA_HOME/bin/java" -version
+          "$RUNNER_TEMP/gradle-8.14.9/bin/gradle" --no-daemon --no-build-cache -p "$GITHUB_WORKSPACE/ci/plugin-discovery" --write-verification-metadata sha256 resolvePluginArtifacts
+          python3 ci/verify-dependency-metadata.py ci/plugin-discovery/gradle/verification-metadata.xml --lock ci/plugin-discovery/build/plugin-graph.txt
+          git diff --exit-code
+      - name: Preserve unreviewed coordinate and checksum metadata only
+        uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f # v7.0.0
+        with:
+          name: unreviewed-h2-plugin-metadata
+          path: |
+            ci/plugin-discovery/gradle/verification-metadata.xml
+            ci/plugin-discovery/build/plugin-graph.txt
+          retention-days: 1
+          if-no-files-found: error
