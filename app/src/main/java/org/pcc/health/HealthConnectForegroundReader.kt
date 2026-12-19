@@ -42,8 +42,9 @@ class HealthConnectForegroundReader(private val context: Context,
             if (HealthConnectClient.getSdkStatus(context) != HealthConnectClient.SDK_AVAILABLE) return null
             val client = HealthConnectClient.getOrCreate(context)
             val permission = readPermission(scope.metric)
-            suspend fun allowed(): Boolean = isForeground() && consent.allowed(scope) &&
+            suspend fun allowed(): Boolean = consent.allowedWithPermission(scope, isForeground) {
                 permission in client.permissionController.getGrantedPermissions()
+            }
             val rows = ArrayList<LocalActivityPreviewRow>(windows.size)
             for (window in windows) {
                 if (!allowed()) return null
