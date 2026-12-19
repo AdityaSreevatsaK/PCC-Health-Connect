@@ -22,4 +22,14 @@ class ForegroundPreviewConsent(private val source: PreviewGrantSource, private v
         grant != null && grant.scope == scope && grant.previewAllowed && !grant.revoked &&
             grant.notBefore < grant.expiresAt && now >= grant.notBefore && now < grant.expiresAt
     } catch (_: Exception) { false }
+
+    // Provider permission lookup suspends. Recheck independent consent and
+    // foreground status after it returns, before dispatching or releasing data.
+    // Cancellation from the provider is deliberately propagated to the reader.
+    internal suspend fun allowedWithPermission(scope: ActivityScope, isForeground: () -> Boolean,
+                                               hasPermission: suspend () -> Boolean): Boolean {
+        if (!isForeground() || !allowed(scope) || !isForeground()) return false
+        if (!hasPermission()) return false
+        return isForeground() && allowed(scope) && isForeground()
+    }
 }
