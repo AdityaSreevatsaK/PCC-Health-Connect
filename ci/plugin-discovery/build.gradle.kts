@@ -40,6 +40,13 @@ dependencies {
         add(pluginArtifacts.name, "org.bitbucket.b_c:jose4j:0.9.7") {
             version { strictly("0.9.7") }
         }
+        // Actual resolved graph 50530115390 retained the vulnerable BC 1.79
+        // family. Try a coordinated current security release, metadata only.
+        for (module in listOf("bcprov-jdk18on", "bcpkix-jdk18on", "bcutil-jdk18on")) {
+            add(pluginArtifacts.name, "org.bouncycastle:$module:1.87") {
+                version { strictly("1.87") }
+            }
+        }
     }
 
 }
@@ -56,6 +63,10 @@ tasks.register("resolvePluginArtifacts") {
         check(selected.filter { it.group == "io.netty" && it.name.startsWith("netty-tcnative") }.all { it.version == "2.0.81.Final" })
         check(selected.any { it.group == "org.apache.commons" && it.name == "commons-compress" && it.version == "1.28.0" })
         check(selected.any { it.group == "org.bitbucket.b_c" && it.name == "jose4j" && it.version == "0.9.7" })
+        val bc = selected.filter { it.group == "org.bouncycastle" }
+        check(bc.map { it.name }.toSet() ==
+            setOf("bcprov-jdk18on", "bcpkix-jdk18on", "bcutil-jdk18on"))
+        check(bc.all { it.version == "1.87" })
         val coordinates = pluginArtifacts.incoming.resolutionResult.allComponents
             .mapNotNull { it.moduleVersion?.toString() }.distinct().sorted()
         val report = layout.buildDirectory.file("plugin-graph.txt").get().asFile

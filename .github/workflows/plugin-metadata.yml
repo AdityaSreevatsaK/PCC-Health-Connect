@@ -1,6 +1,12 @@
 name: H2 plugin metadata only
 on:
   workflow_dispatch:
+  push:
+    branches: [master]
+    paths:
+      - 'ci/plugin-discovery/**'
+      - 'ci/verify-dependency-metadata.py'
+      - '.github/workflows/plugin-metadata.yml'
 permissions:
   contents: read
 concurrency:
